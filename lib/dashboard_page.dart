@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'student_crud_page.dart';
+import 'image_upload_page.dart';
 
 class DashboardPage extends StatelessWidget {
   final String username;
@@ -53,6 +53,26 @@ class DashboardPage extends StatelessWidget {
             },
             icon: const Icon(Icons.storage),
             label: const Text('Manage Student Records'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Cloudinary Image Upload
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const ImageUploadPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.cloud_upload),
+            label: const Text('Upload Image'),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,
