@@ -1,24 +1,44 @@
 import 'package:flutter/material.dart';
-import 'demo_auth.dart';
-import 'login_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class ProfilePage extends StatelessWidget {
-  final String username;
+class ProfilePage extends StatefulWidget {
+  final User user;
 
   const ProfilePage({
     super.key,
-    required this.username,
+    required this.user,
   });
 
-  void logout(BuildContext context) {
-    DemoAuth.logout();
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => const LoginScreen(),
-      ),
-      (route) => false,
-    );
+class _ProfilePageState extends State<ProfilePage> {
+  bool signingOut = false;
+
+  Future<void> logout() async {
+    setState(() {
+      signingOut = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.signOut();
+      // AuthGate automatically displays Login.
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to sign out. Please retry.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          signingOut = false;
+        });
+      }
+    }
   }
 
   @override
@@ -50,36 +70,43 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Logged in as: $username',
+            'Logged in as: ${widget.user.email ?? widget.user.uid}',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          const Card(
+          Card(
             child: Column(
               children: [
-                ListTile(
+                const ListTile(
                   leading: Icon(Icons.badge),
                   title: Text('Student ID'),
                   subtitle: Text('553647'),
                 ),
-                ListTile(
+                const ListTile(
                   leading: Icon(Icons.school),
                   title: Text('Course and Section'),
                   subtitle: Text('BSIT — CCE106L (3447)'),
                 ),
                 ListTile(
-                  leading: Icon(Icons.email),
-                  title: Text('Email'),
-                  subtitle: Text('r.ragadio.553647@umindanao.edu'),
+                  leading: const Icon(Icons.email),
+                  title: const Text('Account Email'),
+                  subtitle: Text(widget.user.email ?? ''),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.fingerprint),
+                  title: const Text('Firebase UID'),
+                  subtitle: SelectableText(widget.user.uid),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: () => logout(context),
+            onPressed: signingOut ? null : logout,
             icon: const Icon(Icons.logout),
-            label: const Text('Logout'),
+            label: Text(
+              signingOut ? 'Signing out...' : 'Logout',
+            ),
           ),
         ],
       ),
